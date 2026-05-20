@@ -1,5 +1,6 @@
 import { DomainError } from "@/shared/domain/errors/DomainError.js";
 import { ValidationError } from "@/shared/domain/errors/ValidationError.js";
+import { UserPrimitives } from "./user.primitives.js";
 
 const ADMIN_ROLE = 1;
 
@@ -9,7 +10,7 @@ export class UserEntity {
         public readonly id: number | null,
         public name: string,
         public email: string,
-        private passwordHash: string,
+        public passwordHash: string,
 
         public roleId: number,
         public role: { id: number; name: string } | undefined,
@@ -57,20 +58,9 @@ export class UserEntity {
         );
     }
 
-    static fromPrimitives(data: {
-        id: number,
-        name: string,
-        email: string,
-        passwordHash: string,
-        roleId: number,
-        role: { id: number; name: string } | undefined,
-        groupId: number,
-        group: { id: number; name: string } | undefined,
-        managerId: number | null,
-        manager: { id: number; name: string } | undefined,
-        createdAt: Date
-    }): UserEntity {
-
+    static fromPrimitives(
+        data: UserPrimitives
+    ): UserEntity {
         return new UserEntity(
             data.id,
             data.name,
@@ -86,15 +76,18 @@ export class UserEntity {
         );
     }
 
-    toPrimitives() {
+    toPrimitives(): UserPrimitives {
         return {
             id: this.id,
             name: this.name,
             email: this.email,
             passwordHash: this.passwordHash,
             roleId: this.roleId,
+            role: this.role,
             groupId: this.groupId,
+            group: this.group,
             managerId: this.managerId,
+            manager: this.manager,
             createdAt: this.createdAt
         };
     }

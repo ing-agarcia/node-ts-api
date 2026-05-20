@@ -6,6 +6,7 @@ import { PaginatedResponse } from "@/shared/http/paginated.response.js";
 import { OpportunityCreateDTO } from "./dto/opportunity.create.dto.js";
 import { OpportunityMapperEntity } from "../domain/opportunity.mapper.entity.js";
 import { OpportunityResponseDTO } from "./dto/opportunity.response.dto.js";
+import { NotFoundError } from "@/shared/domain/errors/NotFoundError.js";
 
 export class OpportunityService {
 
@@ -16,29 +17,30 @@ export class OpportunityService {
 
     async save(opportunity: OpportunityCreateDTO): Promise<OpportunityResponseDTO> {
 
-        const data = OpportunityMapperEntity.toEntity(opportunity);
+        const existing = await this.opportunityRepository.findByName(opportunity.name);
 
-        const exists = await this.opportunityRepository.findByName(data.name);
-
-        if (exists && exists.toPrimitives().id !== data.id) {
+        if (existing && existing.id !== opportunity.id) {
             throw new ConflictError("Opportunity name already exists");
         }
 
-        const isNew = !data.id;
-        const currentOpportunity = !isNew
-            ? await this.opportunityRepository.findById(data.id)
+        const entity = OpportunityMapperEntity.toEntity(opportunity);
+
+        const isNew = !entity.id;
+
+        const previous = !isNew
+            ? await this.opportunityRepository.findById(entity.id)
             : null;
 
-        const result = await this.opportunityRepository.save(data);
-        const opportunityDto = OpportunityMapperEntity.toDto(result);
+        if (!isNew && !previous) {
+            throw new NotFoundError("Opportunity not found");
+        }
+        const saved = await this.opportunityRepository.save(entity);
 
-        await this.handleStageChanges(currentOpportunity, opportunityDto);
+        await this.handleStageChanges(previous, saved);
+        await this.handleProbabilityChanges(previous, saved);
+        await this.handleCreation(isNew, saved);
 
-        await this.handleProbabilityChanges(currentOpportunity, opportunityDto);
-
-        await this.handleCreation(isNew, opportunityDto);
-
-        return OpportunityMapperEntity.toDto(result);
+        return OpportunityMapperEntity.toDto(saved);
     }
 
     async getOpportunities(
@@ -50,8 +52,8 @@ export class OpportunityService {
     }
 
     private async handleStageChanges(
-        current: any,
-        opportunity: OpportunityResponseDTO
+        current: OpportunityEntity | null,
+        opportunity: OpportunityEntity
     ): Promise<void> {
 
         if (!current) return;
@@ -70,8 +72,8 @@ export class OpportunityService {
     }
 
     private async handleProbabilityChanges(
-        current: any,
-        opportunity: OpportunityResponseDTO
+        current: OpportunityEntity | null,
+        opportunity: OpportunityEntity
     ): Promise<void> {
 
         if (!current) return;
@@ -79,7 +81,7 @@ export class OpportunityService {
         if (current.probability !== opportunity.probability) {
 
             const probability = current.probability > opportunity.probability
-                ? "PROBABILITY_DECREASES"
+                ? "PROBABILITY_DECREASED"
                 : "PROBABILITY_INCREASED"
 
             await this.eventPublisher.publish({
@@ -95,7 +97,7 @@ export class OpportunityService {
 
     private async handleCreation(
         isNew: boolean,
-        opportunity: OpportunityResponseDTO
+        opportunity: OpportunityEntity
     ): Promise<void> {
 
         if (!isNew) return;

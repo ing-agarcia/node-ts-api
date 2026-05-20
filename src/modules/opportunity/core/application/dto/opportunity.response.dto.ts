@@ -1,9 +1,9 @@
 export interface OpportunityResponseDTO {
-    id: number,
+    id: number | null,
     ownerId: number,
-    ownerName: string,
+    ownerName: string | null,
     name: string,
     stage: string,
     probability: number,
-    createdAt: Date,
+    createdAt: Date | null,
 }

@@ -7,15 +7,12 @@ export class OpportunityMapperModel {
         const data = model.get({ plain: true });
 
         return OpportunityEntity.fromPrimitives({
-            id: data.id!,
-            ownerId: data.user?.id!,
-            user: data.user
-                ? { id: data.user.id, name: data.user.name }
-                : undefined,
+            id: data.id,
+            ownerId: data.ownerId,
             name: data.name,
             stage: data.stage,
             probability: data.probability,
-            createdAt: data.createdAt!,
+            createdAt: data.createdAt,
         })
     }
 

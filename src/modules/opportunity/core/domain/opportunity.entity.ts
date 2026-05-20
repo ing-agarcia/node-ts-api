@@ -1,9 +1,12 @@
+import { ValidationError } from "@/shared/domain/errors/ValidationError.js";
+import { OpportunityPrimitives } from "./opportunity.primitives.js";
+
 export class OpportunityEntity {
 
     private constructor(
         public readonly id: number | null,
         public ownerId: number,
-        public user: { id: number; name: string } | undefined,
+        public user: { id: number; name: string } | null,
         public name: string,
         public stage: string,
         public probability: number,
@@ -11,7 +14,7 @@ export class OpportunityEntity {
     ) { }
 
     static createOpportunity(
-        id: number | undefined,
+        id: number | null,
         ownerId: number,
         name: string,
         stage: string,
@@ -19,17 +22,17 @@ export class OpportunityEntity {
     ): OpportunityEntity {
 
         if (probability < 0 || probability > 100) {
-            throw new Error("Probability must be between 0 and 100");
+            throw new ValidationError("Probability must be between 0 and 100");
         }
 
         if (!name || name.trim().length === 0) {
-            throw new Error("Name is required");
+            throw new ValidationError("Name is required");
         }
 
         return new OpportunityEntity(
-            id! ?? undefined,
+            id,
             ownerId,
-            undefined,
+            null,
             name,
             stage,
             probability,
@@ -37,19 +40,13 @@ export class OpportunityEntity {
         );
     }
 
-    static fromPrimitives(data: {
-        id: number;
-        ownerId: number;
-        user: { id: number; name: string } | undefined,
-        name: string;
-        stage: string;
-        probability: number;
-        createdAt: Date;
-    }): OpportunityEntity {
+    static fromPrimitives(
+        data: OpportunityPrimitives
+    ): OpportunityEntity {
         return new OpportunityEntity(
             data.id,
             data.ownerId,
-            data.user,
+            data.user ?? null,
             data.name,
             data.stage,
             data.probability,
@@ -57,7 +54,7 @@ export class OpportunityEntity {
         );
     }
 
-    toPrimitives() {
+    toPrimitives(): OpportunityPrimitives {
         return {
             id: this.id,
             ownerId: this.ownerId,

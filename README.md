@@ -242,11 +242,42 @@ uvicorn app.main:app --reload
 
 ---
 
+## ✅ Automated Testing
+
+The project includes unit tests focused on application services and domain behavior.
+
+### Current Coverage
+
+- Opportunity service unit tests
+- Business validation testing
+- Event publishing testing
+- Domain rule validation
+- Error handling scenarios
+
+### Testing Stack
+
+- Jest
+- ts-jest
+- Mocked repositories and publishers
+
+### Tested Scenarios
+
+- Opportunity creation
+- Duplicate validation
+- Stage change events
+- Probability increase/decrease events
+- Invalid probability validation
+- Non-existing entity handling
+- Event suppression when no changes occur
+
+---
+
 ## 🚀 Roadmap
 
+- Integration testing
+- E2E testing
 - CI/CD pipeline
-- Automated testing (unit + integration)
-- Caching (Redis)
+- Redis caching strategies
 - Migration from Redis Pub/Sub to Kafka
 
 ---

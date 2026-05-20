@@ -1,5 +1,5 @@
 export interface OpportunityCreateDTO {
-    id: number | undefined,
+    id: number | null,
     ownerId: number,
     name: string,
     stage: string,

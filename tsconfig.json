@@ -9,6 +9,7 @@
         "esModuleInterop": true,
         "strict": true,
         "skipLibCheck": true,
+        "allowSyntheticDefaultImports": true,
         /* -----------------------------
        🧱 Alias y estructura de proyecto
         ------------------------------ */
@@ -29,6 +30,10 @@
         "typeRoots": [
             "./node_modules/@types",
             "./src/types"
+        ],
+        "types": [
+            "node",
+            "jest"
         ]
     },
     "include": [

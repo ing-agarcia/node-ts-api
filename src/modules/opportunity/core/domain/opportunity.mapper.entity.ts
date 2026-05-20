@@ -5,14 +5,15 @@ import { OpportunityEntity } from "./opportunity.entity.js";
 export class OpportunityMapperEntity {
 
     static toDto(entity: OpportunityEntity): OpportunityResponseDTO {
+
         return {
-            id: entity.id!,
-            ownerId: entity.user?.id!,
-            ownerName: entity.user?.name!,
+            id: entity.id ?? null,
+            ownerId: entity.ownerId,
+            ownerName: entity.user?.name ?? null,
             name: entity.name,
             stage: entity.stage,
             probability: entity.probability,
-            createdAt: entity.createdAt!,
+            createdAt: entity.createdAt ?? null,
         }
     }
 
