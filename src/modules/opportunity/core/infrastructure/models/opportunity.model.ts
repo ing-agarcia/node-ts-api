@@ -16,7 +16,7 @@ export class OpportunityModel extends Model {
 OpportunityModel.init(
     {
         id: {
-            type: DataTypes.NUMBER,
+            type: DataTypes.INTEGER,
             autoIncrement: true,
             primaryKey: true,
         },
@@ -34,7 +34,7 @@ OpportunityModel.init(
             allowNull: false,
         },
         probability: {
-            type: DataTypes.NUMBER,
+            type: DataTypes.INTEGER,
             allowNull: false,
         },
         createdAt: {
